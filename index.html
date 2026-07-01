@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sakaw Beauty Tools</title>
+    <style>
+        /* ============================================================================
+           THEMING & BASE STYLES — Captain Sakaw Design System
+           ============================================================================ */
+        :root {
+            --bg-main: #0B0F19;
+            --rose-gold: #B76E79;
+            --rose-soft: #F3D6DE;
+            --rose-dark: #8C4F58;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-strong: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --green: #10B981;
+            --red: #EF4444;
+            --amber: #F59E0B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding: 2rem 1rem;
+            min-height: 100vh;
+        }
+
+        .sakaw-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Header Styling */
+        header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        /* Tabs Navigation */
+        .sakaw-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2.5rem;
+            background: var(--glass-bg);
+            padding: 0.35rem;
+            border-radius: 1rem;
+            border: 1px solid var(--glass-border);
+            overflow-x: auto;
+        }
+
+        .sakaw-tab-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 0.75rem;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .sakaw-tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .sakaw-tab-btn.active {
+            background: var(--rose-gold);
+            color: #000;
+            font-weight: 600;
+        }
+
+        /* Shared Components Layout */
+        .sakaw-tool-panel {
+            display: none;
+        }
+
+        .sakaw-tool-panel.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography */
+        .sakaw-eyebrow {
+            color: var(--rose-gold);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .sakaw-h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        .sakaw-h4 {
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .sakaw-body-soft {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Cards and Elements */
+        .sakaw-glass {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+        }
+
+        .sakaw-glass-strong {
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+        }
+
+        .grid-5 { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.75rem; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+
+        .sakaw-option-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            padding: 1.25rem;
+            border-radius: 1rem;
+            cursor: pointer;
+            text-align: center;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sakaw-option-card:hover {
+            border-color: var(--rose-gold);
+            background: rgba(183, 110, 121, 0.05);
+        }
+
+        .sakaw-option-card.active {
+            border-color: var(--rose-gold);
+            background: rgba(183, 110, 121, 0.15);
+            box-shadow: 0 0 12px rgba(183, 110, 121, 0.1);
+        }
+
+        .sakaw-monogram {
+            background: rgba(255,255,255,0.05);
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--rose-soft);
+        }
+
+        .sakaw-shade-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Form Inputs */
+        .sakaw-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .sakaw-select, .sakaw-input {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--glass-border);
+            padding: 0.85rem 1rem;
+            border-radius: 0.75rem;
+            color: var(--text-main);
+            outline: none;
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        /* Progress Ring & PAO Layout */
+        .pao-result-flex {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+        @media (min-width: 768px) {
+            .pao-result-flex { flex-direction: row; }
+        }
+
+        .circle-container {
+            position: relative;
+            width: 184px;
+            height: 184px;
+        }
+
+        .circle-svg {
+            transform: rotate(-90deg);
+        }
+
+        .circle-bg { fill: none; stroke: rgba(255,255,255,0.05); stroke-width: 14; }
+        .circle-progress {
+            fill: none;
+            stroke-width: 14;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.35s;
+        }
+        .circle-progress.safe { stroke: var(--green); }
+        .circle-progress.expired { stroke: var(--red); }
+
+        .circle-text {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge.safe { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+        .badge.expired { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+        /* Adsense Placeholder styling */
+        .sakaw-ad-slot {
+            margin-top: 2rem;
+            background: rgba(255,255,255,0.01);
+            border: 1px dashed var(--glass-border);
+            border-radius: 1rem;
+            height: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .sakaw-ad-label { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+        /* Step Dots UI */
+        .steps-container { display: flex; gap: 1.5rem; margin: 1.5rem 0; align-items: center; }
+        .step-node { display: flex; align-items: center; gap: 0.5rem; color: var(--text-muted); font-size: 0.9rem; }
+        .step-circle { width: 24px; height: 24px; border-radius: 50%; background: var(--glass-strong); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; }
+        .step-node.active { color: var(--rose-soft); }
+        .step-node.active .step-circle { background: var(--rose-gold); color: #000; }
+        
+        /* Quiz Specifics */
+        .quiz-option {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 1.25rem;
+            border-radius: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            width: 100%;
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+        .quiz-option:hover {
+            border-color: var(--rose-gold);
+            background: rgba(183, 110, 121, 0.05);
+        }
+        .reset-btn {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .reset-btn:hover { background: rgba(255,255,255,0.05); }
+    </style>
+</head>
+<body>
+
+<div class="sakaw-container">
+    <header>
+        <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="18" cy="20" r="14" fill="#F3D6DE" opacity="0.95" />
+            <circle cx="30" cy="18" r="12" fill="#E8B9C6" opacity="0.92" />
+            <circle cx="24" cy="30" r="13" fill="#B76E79" opacity="0.88" />
+        </svg>
+        <h1 style="font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em;">SAKAW BEAUTYTOOLS</h1>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="sakaw-tabs">
+        <button class="sakaw-tab-btn active" onclick="switchTab('shade')">
+            <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z"/></svg>
+            Shade Finder
+        </button>
+        <button class="sakaw-tab-btn" onclick="switchTab('pao')">
+            <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M11 6.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm-3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm-5 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5zm3 0a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5z"/><path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/></nav>
+        </button>
+        <button class="sakaw-tab-btn" onclick="switchTab('quiz')">
+            <svg width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M12 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM4 1a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v1H4V1zm8 2v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3h8z"/><path d="M5 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5z"/></svg>
+            Skin Quiz
+        </button>
+    </nav>
+
+    <!-- ========================================== TOOL 1: SHADE FINDER ========================================== -->
+    <section id="panel-shade" class="sakaw-tool-panel active">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+            <div>
+                <span class="sakaw-eyebrow">Foundation Shade Finder · by Sakaw</span>
+                <h2 class="sakaw-h2">Find your shade in any brand</h2>
+                <p class="sakaw-body-soft" style="margin-top: 0.5rem; max-w-xl">
+                    Choose your current brand, product, and shade. The Sakaw Algorithm cross-references skin depth and undertone to surface equivalent shades across other libraries.
+                </p>
+            </div>
+            <button class="reset-btn" id="shade-reset-btn" onclick="resetShadeFinder()" style="display:none;">Restart</button>
+        </div>
+
+        <div class="steps-container">
+            <div class="step-node active" id="step1-node"><div class="step-circle">1</div> Brand</div>
+            <div class="step-node" id="step2-node"><div class="step-circle">2</div> Product</div>
+            <div class="step-node" id="step3-node"><div class="step-circle">3</div> Shade</div>
+        </div>
+
+        <!-- Brands Grid -->
+        <div class="sakaw-glass" style="margin-bottom: 1rem;">
+            <h3 class="sakaw-h4" style="margin-bottom: 1rem;">1. Select your current brand</h3>
+            <div class="grid-5" id="brands-container"></div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="sakaw-glass" id="products-glass" style="margin-bottom: 1rem; display: none;">
+            <h3 class="sakaw-h4" style="margin-bottom: 1rem;">2. Select the product</h3>
+            <div class="grid-2" id="products-container"></div>
+        </div>
+
+        <!-- Shades Grid -->
+        <div class="sakaw-glass" id="shades-glass" style="margin-bottom: 1rem; display: none;">
+            <h3 class="sakaw-h4" style="margin-bottom: 1rem;">3. Select your current shade</h3>
+            <div class="grid-5" id="shades-container"></div>
+        </div>
+
+        <!-- Match Results -->
+        <div id="results-container" style="display: none; margin-top: 2rem;">
+            <div class="sakaw-glass-strong" style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;" id="user-profile-bar"></div>
+            <h3 class="sakaw-h4" style="margin-bottom: 1rem;">Matching shades across other brands</h3>
+            <div class="grid-2" id="matches-grid"></div>
+        </div>
+
+        <div class="sakaw-ad-slot"><span class="sakaw-ad-label">Advertisement</span></div>
+    </section>
+
+    <!-- ========================================== TOOL 2: PAO CALCULATOR ========================================== -->
+    <section id="panel-pao" class="sakaw-tool-panel">
+        <span class="sakaw-eyebrow">Cosmetic PAO Calculator</span>
+        <h2 class="sakaw-h2">When does it actually expire?</h2>
+        <p class="sakaw-body-soft" style="margin: 0.5rem 0 1.5rem 0; max-w-xl">
+            Select your product category and the date you opened it. Sakaw calculates the Period After Opening and tells you exactly how much safe wear time remains.
+        </p>
+
+        <div class="sakaw-glass" style="margin-bottom: 1.5rem;">
+            <div class="grid-2">
+                <div>
+                    <label class="sakaw-label">Product category</label>
+                    <select class="sakaw-select" id="pao-cat" onchange="calculatePAO()"></select>
+                </div>
+                <div>
+                    <label class="sakaw-label">Date opened</label>
+                    <input type="date" class="sakaw-input" id="pao-date" onchange="calculatePAO()">
+                </div>
+            </div>
+        </div>
+
+        <div class="sakaw-glass-strong" id="pao-output" style="display: none;">
+            <div class="pao-result-flex">
+                <div class="circle-container">
+                    <svg class="circle-svg" width="184" height="184">
+                        <circle cx="92" cy="92" r="76" class="circle-bg"/>
+                        <circle cx="92" cy="92" r="76" class="circle-progress" id="pao-ring"/>
+                    </svg>
+                    <div class="circle-text" id="pao-ring-text"></div>
+                </div>
+                <div style="flex: 1;">
+                    <div id="pao-badge"></div>
+                    <div class="grid-2" style="margin-top: 1.5rem; gap: 1rem;" id="pao-details"></div>
+                    <p class="sakaw-body-soft" id="pao-message" style="margin-top: 1rem; font-size: 0.9rem;"></p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="pao-placeholder" class="sakaw-glass" style="text-center: center; padding: 2rem; color: var(--text-muted); text-align: center;">
+            Choose a date opened above to see your product's shelf-life status.
+        </div>
+
+        <div class="sakaw-ad-slot"><span class="sakaw-ad-label">Advertisement</span></div>
+    </section>
+
+    <!-- ========================================== TOOL 3: SKIN QUIZ ========================================== -->
+    <section id="panel-quiz" class="sakaw-tool-panel">
+        <span class="sakaw-eyebrow">Sakaw Skin Type Quiz</span>
+        <h2 class="sakaw-h2">Analyze your Skin Profile</h2>
+        <p class="sakaw-body-soft" style="margin: 0.5rem 0 1.5rem 0; max-w-xl">
+            Answer a few simple questions from Captain Sakaw to determine your genuine skin behavior profile and best suited application rules.
+        </p>
+
+        <div class="sakaw-glass" id="quiz-card">
+            <div id="quiz-question-view">
+                <p class="sakaw-eyebrow" id="quiz-progress-text" style="margin-bottom: 0.5rem;"></p>
+                <h3 class="sakaw-h4" id="quiz-question-text" style="margin-bottom: 1.5rem;"></h3>
+                <div id="quiz-options-container"></div>
+            </div>
+            <div id="quiz-result-view" style="display: none;"></div>
+        </div>
+
+        <div class="sakaw-ad-slot"><span class="sakaw-ad-label">Advertisement</span></div>
+    </section>
+</div>
+
+<!-- ============================================================================
+     JAVASCRIPT CORE LOGIC — ALL DATA & ALGORITHMS ATTACHED
+     ============================================================================ */ -->
+<script>
+    // DATA MIGRATED DIRECTLY FROM THE REACT COMPONENT
+    const SWATCH_COLORS = {
+        "Fair-Cool": "#F3DCD6", "Fair-Warm": "#F5DCC0", "Fair-Neutral": "#F2DACB",
+        "Light-Cool": "#EAC3B9", "Light-Warm": "#EAC79C", "Light-Neutral": "#E8C5A9",
+        "Medium-Cool": "#CB9C8E", "Medium-Warm": "#D2A06C", "Medium-Neutral": "#CE9C77",
+        "Tan-Cool": "#AD7868", "Tan-Warm": "#B97D4C", "Tan-Neutral": "#B27A56",
+        "Deep-Cool": "#7C4F45", "Deep-Warm": "#8C5530", "Deep-Neutral": "#82512E"
+    };
+
+    const BRANDS = [
+        { id: "mac", name: "MAC", initials: "MAC", products: [
+            { id: "mac-studiofix", name: "Studio Fix Fluid SPF15", type: "Liquid Foundation", shades: [
+                { code: "NC10", depth: "Fair", undertone: "Cool" }, { code: "NC15", depth: "Fair", undertone: "Neutral" }, { code: "NW15", depth: "Fair", undertone: "Warm" },
+                { code: "NC20", depth: "Light", undertone: "Cool" }, { code: "NC25", depth: "Light", undertone: "Neutral" }, { code: "NW25", depth: "Light", undertone: "Warm" },
+                { code: "NC30", depth: "Medium", undertone: "Cool" }, { code: "NC35", depth: "Medium", undertone: "Neutral" }, { code: "NW35", depth: "Medium", undertone: "Warm" },
+                { code: "NC40", depth: "Tan", undertone: "Cool" }, { code: "NC42", depth: "Tan", undertone: "Neutral" }, { code: "NW43", depth: "Tan", undertone: "Warm" },
+                { code: "NC45", depth: "Deep", undertone: "Cool" }, { code: "NC50", depth: "Deep", undertone: "Neutral" }, { code: "NW47", depth: "Deep", undertone: "Warm" }
+            ]},
+            { id: "mac-radiance", name: "Studio Radiance Serum-Powered", type: "Liquid Foundation", shades: [
+                { code: "NC15", depth: "Fair", undertone: "Neutral" }, { code: "NW20", depth: "Light", undertone: "Warm" }, { code: "NC30", depth: "Medium", undertone: "Cool" },
+                { code: "NW35", depth: "Medium", undertone: "Warm" }, { code: "NC42", depth: "Tan", undertone: "Neutral" }, { code: "NW45", depth: "Deep", undertone: "Warm" }
+            ]}
+        ]},
+        { id: "maybelline", name: "Maybelline", initials: "MNY", products: [
+            { id: "mny-fitme", name: "Fit Me Matte + Poreless", type: "Liquid Foundation", shades: [
+                { code: "112", depth: "Fair", undertone: "Cool" }, { code: "105", depth: "Fair", undertone: "Neutral" }, { code: "110", depth: "Fair", undertone: "Warm" },
+                { code: "115", depth: "Light", undertone: "Cool" }, { code: "120", depth: "Light", undertone: "Neutral" }, { code: "128", depth: "Light", undertone: "Warm" },
+                { code: "235", depth: "Medium", undertone: "Cool" }, { code: "220", depth: "Medium", undertone: "Neutral" }, { code: "228", depth: "Medium", undertone: "Warm" },
+                { code: "320", depth: "Tan", undertone: "Cool" }, { code: "310", depth: "Tan", undertone: "Neutral" }, { code: "330", depth: "Tan", undertone: "Warm" },
+                { code: "370", depth: "Deep", undertone: "Cool" }, { code: "355", depth: "Deep", undertone: "Neutral" }, { code: "360", depth: "Deep", undertone: "Warm" }
+            ]},
+            { id: "mny-superstay", name: "Super Stay Full Coverage", type: "Liquid Foundation", shades: [
+                { code: "102", depth: "Fair", undertone: "Neutral" }, { code: "128", depth: "Light", undertone: "Warm" }, { code: "220", depth: "Medium", undertone: "Neutral" },
+                { code: "232", depth: "Medium", undertone: "Warm" }, { code: "322", depth: "Tan", undertone: "Cool" }, { code: "362", depth: "Deep", undertone: "Warm" }
+            ]}
+        ]},
+        { id: "fenty", name: "Fenty Beauty", initials: "FB", products: [
+            { id: "fenty-profiltr", name: "Pro Filt'r Soft Matte", type: "Liquid Foundation", shades: [
+                { code: "130", depth: "Fair", undertone: "Cool" }, { code: "100", depth: "Fair", undertone: "Neutral" }, { code: "110", depth: "Fair", undertone: "Warm" },
+                { code: "160", depth: "Light", undertone: "Cool" }, { code: "170", depth: "Light", undertone: "Neutral" }, { code: "180", depth: "Light", undertone: "Warm" },
+                { code: "230", depth: "Medium", undertone: "Cool" }, { code: "240", depth: "Medium", undertone: "Neutral" }, { code: "250", depth: "Medium", undertone: "Warm" },
+                { code: "310", depth: "Tan", undertone: "Cool" }, { code: "330", depth: "Tan", undertone: "Neutral" }, { code: "340", depth: "Tan", undertone: "Warm" },
+                { code: "420", depth: "Deep", undertone: "Cool" }, { code: "440", depth: "Deep", undertone: "Neutral" }, { code: "450", depth: "Deep", undertone: "Warm" }
+            ]},
+            { id: "fenty-eaze", name: "Eaze Drop Blurring Tint", type: "Skin Tint", shades: [
+                { code: "100", depth: "Fair", undertone: "Neutral" }, { code: "180", depth: "Light", undertone: "Warm" }, { code: "240", depth: "Medium", undertone: "Neutral" },
+                { code: "230", depth: "Medium", undertone: "Cool" }, { code: "330", depth: "Tan", undertone: "Neutral" }, { code: "440", depth: "Deep", undertone: "Neutral" }
+            ]}
+        ]},
+        { id: "estee", name: "Estée Lauder", initials: "EL", products: [
+            { id: "el-doublewear", name: "Double Wear Stay-in-Place", type: "Liquid Foundation", shades: [
+                { code: "1C0 Shell", depth: "Fair", undertone: "Cool" }, { code: "1N1 Ivory Nude", depth: "Fair", undertone: "Neutral" }, { code: "1W1 Bone", depth: "Fair", undertone: "Warm" },
+                { code: "2C2 Pale Almond", depth: "Light", undertone: "Cool" }, { code: "2N1 Desert Beige", depth: "Light", undertone: "Neutral" }, { code: "2W1 Dawn", depth: "Light", undertone: "Warm" },
+                { code: "3C2 Pebble", depth: "Medium", undertone: "Cool" }, { code: "3N1 Dusk", depth: "Medium", undertone: "Neutral" }, { code: "3W1 Tawny", depth: "Medium", undertone: "Warm" },
+                { code: "4C2 Auburn", depth: "Tan", undertone: "Cool" }, { code: "4N1 Shell Beige", depth: "Tan", undertone: "Neutral" }, { code: "4W1 Honey Bronze", depth: "Tan", undertone: "Warm" },
+                { code: "5C1 Rich Cocoa", depth: "Deep", undertone: "Cool" }, { code: "5N1 Cinnamon", depth: "Deep", undertone: "Neutral" }, { code: "5W1 Truffle", depth: "Deep", undertone: "Warm" }
+            ]}
+        ]},
+        { id: "loreal", name: "L'Oréal Paris", initials: "LP", products: [
+            { id: "loreal-truematch", name: "True Match Foundation", type: "Liquid Foundation", shades: [
+                { code: "1C Fair", depth: "Fair", undertone: "Cool" }, { code: "1N Fair", depth: "Fair", undertone: "Neutral" }, { code: "1W Fair", depth: "Fair", undertone: "Warm" },
+                { code: "3C Light", depth: "Light", undertone: "Cool" }, { code: "3N Light", depth: "Light", undertone: "Neutral" }, { code: "3W Light", depth: "Light", undertone: "Warm" },
+                { code: "5C Medium", depth: "Medium", undertone: "Cool" }, { code: "5N Medium", depth: "Medium", undertone: "Neutral" }, { code: "5W Medium", depth: "Medium", undertone: "Warm" }
+            ]}
+        ]}
+    ];
+
+    const PAO_CONFIG = [
+        { id: "mascara", label: "Mascara", months: 3 },
+        { id: "foundation", label: "Foundation", months: 12 },
+        { id: "lipstick", label: "Lipstick", months: 24 },
+        { id: "skincare", label: "Skincare Liquid", months: 6 },
+        { id: "powder", label: "Powder", months: 24 }
+    ];
+
+    const QUIZ_QUESTIONS = [
+        { id: "shine", question: "By the middle of the afternoon, how does your face look?", options: [
+            { text: "Shiny all over, especially across the T-zone", type: "Oily" }, { text: "Tight and matte, with no shine anywhere", type: "Dry" },
+            { text: "Shiny on the T-zone, but normal on the cheeks", type: "Combination" }, { text: "Fine, but a little red or irritated-looking", type: "Sensitive" }
+        ]},
+        { id: "pores", question: "How would you describe your pores?", options: [
+            { text: "Large and clearly visible, especially on the nose", type: "Oily" }, { text: "Very fine — almost impossible to spot", type: "Dry" },
+            { text: "Visible on the nose and forehead, small on the cheeks", type: "Combination" }, { text: "Visible but the surrounding skin reacts easily", type: "Sensitive" }
+        ]},
+        { id: "flaking", question: "Does your skin ever flake or feel rough to the touch?", options: [
+            { text: "Rarely — if anything, it feels slick", type: "Oily" }, { text: "Often, especially around the nose and cheeks", type: "Dry" },
+            { text: "Only on the cheeks, never on the T-zone", type: "Combination" }, { text: "Sometimes, usually paired with stinging or redness", type: "Sensitive" }
+        ]}
+    ];
+
+    const SKIN_PROFILES = {
+        Oily: { title: "Oily", description: "Your skin produces extra sebum, which keeps it resilient and slow to wrinkle, but prone to shine and clogged pores.", tips: ["Blot shine midday instead of layering powder.", "Prime with a mattifying primer."] },
+        Dry: { title: "Dry", description: "Your skin produces less natural oil, leaving it prone to tightness and flaking.", tips: ["Hydrate with a rich moisturizer before foundation.", "Avoid powder-heavy products."] },
+        Combination: { title: "Combination", description: "Your T-zone behaves differently from your cheeks — oily in center, drier at edges.", tips: ["Apply mattifying primer only on the T-zone.", "Hydrate cheeks separately."] },
+        Sensitive: { title: "Sensitive", description: "Your skin reacts visibly to new ingredients, environment, with redness or stinging.", tips: ["Patch test every formula for 24 hours first.", "Choose fragrance-free formulations."] }
+    };
+
+    // TAB MANAGER
+    function switchTab(tabId) {
+        document.querySelectorAll('.sakaw-tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.sakaw-tool-panel').forEach(panel => panel.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        document.getElementById(`panel-${tabId}`).classList.add('active');
+    }
+
+    // --- STATE FOR SHADE Finder ---
+    let currentBrand = null, currentProduct = null, currentShade = null;
+
+    function initShadeFinder() {
+        const container = document.getElementById('brands-container');
+        container.innerHTML = BRANDS.map(b => `
+            <button class="sakaw-option-card" onclick="selectBrand('${b.id}')" id="brand-${b.id}">
+                <div class="sakaw-monogram">${b.initials}</div>
+                <span style="font-weight:600; font-size:0.9rem;">${b.name}</span>
+            </button>
+        `).join('');
+    }
+
+    function selectBrand(id) {
+        currentBrand = BRANDS.find(b => b.id === id);
+        currentProduct = null; currentShade = null;
+        
+        document.querySelectorAll('#brands-container .sakaw-option-card').forEach(c => c.classList.remove('active'));
+        document.getElementById(`brand-${id}`).classList.add('active');
+        document.getElementById('step1-node').classList.add('active');
+
+        // Render products
+        document.getElementById('products-glass').style.display = 'block';
+        document.getElementById('shades-glass').style.display = 'none';
+        document.getElementById('results-container').style.display = 'none';
+        document.getElementById('shade-reset-btn').style.display = 'inline-flex';
+
+        const pContainer = document.getElementById('products-container');
+        pContainer.innerHTML = currentBrand.products.map(p => `
+            <button class="sakaw-option-card" style="text-align:left; align-items:flex-start;" onclick="selectProduct('${p.id}')" id="prod-${p.id}">
+                <span style="font-weight:600;">${p.name}</span>
+                <span style="font-size:0.8rem; color:var(--text-muted);">${p.type} · ${p.shades.length} shades</span>
+            </button>
+        `).join('');
+    }
+
+    function selectProduct(id) {
+        currentProduct = currentBrand.products.find(p => p.id === id);
+        currentShade = null;
+
+        document.querySelectorAll('#products-container .sakaw-option-card').forEach(c => c.classList.remove('active'));
+        document.getElementById(`prod-${id}`).classList.add('active');
+        document.getElementById('step2-node').classList.add('active');
+
+        document.getElementById('shades-glass').style.display = 'block';
+        document.getElementById('results-container').style.display = 'none';
+
+        const sContainer = document.getElementById('shades-container');
+        sContainer.innerHTML = currentProduct.shades.map(s => {
+            const hex = SWATCH_COLORS[`${s.depth}-${s.undertone}`] || "#D8C3B5";
+            return `
+                <button class="sakaw-option-card" onclick="selectShade('${s.code}')" id="shade-${s.code}">
+                    <div class="sakaw-shade-dot" style="background:${hex};"></div>
+                    <span style="font-weight:bold; font-size:0.85rem;">${s.code}</span>
+                    <span style="font-size:0.75rem; color:var(--text-muted);">${s.depth} · ${s.undertone}</span>
+                </button>
+            `;
+        }).join('');
+    }
+
+    function selectShade(code) {
+        currentShade = currentProduct.shades.find(s => s.code === code);
+        document.querySelectorAll('#shades-container .sakaw-option-card').forEach(c => c.classList.remove('active'));
+        document.getElementById(`shade-${code}`).classList.add('active');
+        document.getElementById('step3-node').classList.add('active');
+
+        // Compute matches
+        const userHex = SWATCH_COLORS[`${currentShade.depth}-${currentShade.undertone}`] || "#D8C3B5";
+        document.getElementById('user-profile-bar').innerHTML = `
+            <div style="width:48px; height:48px; border-radius:50%; background:${userHex};"></div>
+            <div>
+                <span class="sakaw-eyebrow">Your Selection</span>
+                <h4 class="sakaw-h4">${currentBrand.name} - ${currentProduct.name} (${currentShade.code})</h4>
+            </div>
+        `;
+
+        let matches = [];
+        BRANDS.forEach(b => {
+            if (b.id === currentBrand.id) return;
+            b.products.forEach(p => {
+                p.shades.forEach(s => {
+                    if (s.depth === currentShade.depth && s.undertone === currentShade.undertone) {
+                        matches.push({ brand: b, product: p, shade: s, score: p.type === currentProduct.type ? 100 : 97 });
+                    }
+                });
+            });
+        });
+
+        const grid = document.getElementById('matches-grid');
+        if (matches.length === 0) {
+            grid.innerHTML = `<p class="sakaw-body-soft">No identical shade profiles match within other brands yet.</p>`;
+        } else {
+            grid.innerHTML = matches.map(m => {
+                const matchHex = SWATCH_COLORS[`${m.shade.depth}-${m.shade.undertone}`] || "#D8C3B5";
+                return `
+                    <div class="sakaw-glass" style="display:flex; flex-direction:column; gap:0.5rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span class="sakaw-monogram">${m.brand.initials}</span>
+                            <span style="font-size:0.75rem; color:var(--green); font-weight:bold;">★ ${m.score}% Match</span>
+                        </div>
+                        <div style="width:100%; height:14px; border-radius:4px; background:${matchHex}; margin:0.25rem 0;"></div>
+                        <h4 style="font-size:1rem; font-weight:bold;">${m.brand.name}</h4>
+                        <p class="sakaw-body-soft" style="font-size:0.85rem;">${m.product.name}</p>
+                        <span style="font-weight:bold; color:var(--rose-soft);">Shade: ${m.shade.code}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+        document.getElementById('results-container').style.display = 'block';
+    }
+
+    function resetShadeFinder() {
+        currentBrand = null; currentProduct = null; currentShade = null;
+        document.querySelectorAll('.sakaw-option-card').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.step-node').forEach((s, i) => { if(i>0) s.classList.remove('active'); });
+        document.getElementById('products-glass').style.display = 'none';
+        document.getElementById('shades-glass').style.display = 'none';
+        document.getElementById('results-container').style.display = 'none';
+        document.getElementById('shade-reset-btn').style.display = 'none';
+    }
+
+    // --- PAO LOGIC ---
+    function initPAO() {
+        const select = document.getElementById('pao-cat');
+        select.innerHTML = PAO_CONFIG.map(c => `<option value="${c.id}">${c.label} (${c.months}M)</option>`).join('');
+        // set max date to today
+        document.getElementById('pao-date').max = new Date().toISOString().split('T')[0];
+    }
+
+    function calculatePAO() {
+        const catId = document.getElementById('pao-cat').value;
+        const dateVal = document.getElementById('pao-date').value;
+        if (!dateVal) return;
+
+        const config = PAO_CONFIG.find(c => c.id === catId);
+        const opened = new Date(dateVal + "T00:00:00");
+        const expiration = new Date(opened);
+        expiration.setMonth(expiration.getMonth() + config.months);
+
+        const today = new Date();
+        today.setHours(0,0,0,0);
+
+        const msPerDay = 86400000;
+        const totalDays = Math.round((expiration - opened) / msPerDay);
+        const elapsedDays = Math.round((today - opened) / msPerDay);
+        const remainingDays = totalDays - elapsedDays;
+        const isExpired = remainingDays <= 0;
+
+        document.getElementById('pao-placeholder').style.display = 'none';
+        document.getElementById('pao-output').style.display = 'block';
+
+        // Update Ring
+        const radius = 76;
+        const circumference = 2 * Math.PI * radius;
+        const percentRemaining = Math.max(0, Math.min(100, (remainingDays / totalDays) * 100));
+        const offset = circumference * (1 - percentRemaining / 100);
+
+        const ring = document.getElementById('pao-ring');
+        ring.style.strokeDasharray = circumference;
+        ring.style.strokeDashoffset = offset;
+        ring.className.baseVal = `circle-progress ${isExpired ? 'expired' : 'safe'}`;
+
+        const ringText = document.getElementById('pao-ring-text');
+        if(isExpired) {
+            ringText.innerHTML = `<span style="color:var(--red); font-weight:bold; font-size:1.2rem;">Expired</span>`;
+        } else {
+            ringText.innerHTML = `<span style="font-size:1.8rem; font-weight:bold;">${remainingDays}</span><span style="font-size:0.75rem; color:var(--text-muted);">days left</span>`;
+        }
+
+        // Status Badge
+        const badge = document.getElementById('pao-badge');
+        badge.className = `badge ${isExpired ? 'expired' : 'safe'}`;
+        badge.innerText = isExpired ? "⚠️ Expired! Discard Product" : "✓ Safe to Use";
+
+        // Details
+        document.getElementById('pao-details').innerHTML = `
+            <div><span class="sakaw-label">Opened Date</span><span style="font-size:0.95rem;">${opened.toLocaleDateString()}</span></div>
+            <div><span class="sakaw-label">Estimated Expiry</span><span style="font-size:0.95rem; color:${isExpired?'var(--red)':'var(--green)'}; font-weight:600;">${expiration.toLocaleDateString()}</span></div>
+        `;
+
+        // Message
+        document.getElementById('pao-message').innerText = isExpired 
+            ? `This product passed its Period After Opening on ${expiration.toLocaleDateString()}. For your skin's safety, it's time to replace it.`
+            : `${remainingDays} of ${totalDays} days of safe wear remain — that's ${Math.round(percentRemaining)}% of product shelf life.`;
+    }
+
+    // --- QUIZ LOGIC ---
+    let quizStep = 0;
+    let quizAnswers = [];
+
+    function renderQuiz() {
+        if(quizStep < QUIZ_QUESTIONS.length) {
+            document.getElementById('quiz-question-view').style.display = 'block';
+            document.getElementById('quiz-result-view').style.display = 'none';
+
+            const q = QUIZ_QUESTIONS[quizStep];
+            document.getElementById('quiz-progress-text').innerText = `Question ${quizStep + 1} of ${QUIZ_QUESTIONS.length}`;
+            document.getElementById('quiz-question-text').innerText = q.question;
+
+            const opts = document.getElementById('quiz-options-container');
+            opts.innerHTML = q.options.map(o => `
+                <button class="quiz-option" onclick="answerQuiz('${o.type}')">${o.text}</button>
+            `).join('');
+        } else {
+            // Calculate Dominant skin profile
+            document.getElementById('quiz-question-view').style.display = 'none';
+            const resultView = document.getElementById('quiz-result-view');
+            resultView.style.display = 'block';
+
+            const counts = {};
+            let maxType = "Combination";
+            let maxCount = 0;
+            quizAnswers.forEach(ans => {
+                counts[ans] = (counts[ans] || 0) + 1;
+                if(counts[ans] > maxCount) { maxCount = counts[ans]; maxType = ans; }
+            });
+
+            const profile = SKIN_PROFILES[maxType];
+            resultView.innerHTML = `
+                <span class="sakaw-eyebrow">Your Custom Result Profile</span>
+                <h3 class="sakaw-h2" style="color:var(--rose-soft); margin-bottom:0.5rem;">${profile.title} Skin</h3>
+                <p class="sakaw-body-soft" style="margin-bottom:1rem;">${profile.description}</p>
+                <h4 style="font-size:0.95rem; font-weight:bold; margin-bottom:0.5rem;">Captain Sakaw Care Tips:</h4>
+                <ul style="padding-left:1.25rem; color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">
+                    ${profile.tips.map(t => `<li style="margin-bottom:0.25rem;">${t}</li>`).join('')}
+                </ul>
+                <button class="reset-btn" onclick="resetQuiz()">Take Quiz Again</button>
+            `;
+        }
+    }
+
+    function answerQuiz(type) {
+        quizAnswers.push(type);
+        quizStep++;
+        renderQuiz();
+    }
+
+    function resetQuiz() {
+        quizStep = 0; quizAnswers = [];
+        renderQuiz();
+    }
+
+    // INITIALIZATION ON LOAD
+    window.onload = () => {
+        initShadeFinder();
+        initPAO();
+        renderQuiz();
+    };
+</script>
+</body>
+</html>
